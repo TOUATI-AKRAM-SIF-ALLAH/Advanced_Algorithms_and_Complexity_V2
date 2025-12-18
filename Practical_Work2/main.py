@@ -107,94 +107,15 @@ distance_matrix = [
     [351, 654, 614, 546, 371, 764, 451, 55, 585, 792, 689, 662, 180, 524, 109, 8, 488, 476, 322, 687, 774, 184, 570, 362, 69, 678, 310, 435, 733, 383, 467, 585, 106, 119, 351, 729, 533, 723, 136, 438, 482, 76, 703, 543, 413, 305, 321, 0]   # Oran
 ]
 
-def display_percentage(i,n,start_time):
-    #               100% --> n
-    # elapsed_percentage --> i+1 => elapsed_percentage  = (i + 1) * 100 / n  
-    elapsed_percentage   = (i + 1) * 100 / n
-    remaining_percentage = 100 - elapsed_percentage 
-
-    current_time = time.time()
-    elapsed_time = current_time - start_time
-
-    if elapsed_percentage  > 0:
-        #    elapsed_time --> elapsed_percentage 
-        #  remaining_time --> remaining_percentage => remaining_time = remaining_percentage * elapsed_time / elapsed_percentage 
-        remaining_time = remaining_percentage * elapsed_time / elapsed_percentage 
-    
-    # Affiche la progression sur une seule ligne en écrasant l'affichage précédent.
-    # \r ramène le curseur au début de la ligne, sys.stdout.write écrit le texte sans retour à la ligne,
-    # et le formatage affiche le pourcentage, le temps écoulé et le temps restant estimé.
-    sys.stdout.write(f"\rProgress: {elapsed_percentage :.2f}%, Elapsed Time: {elapsed_time:.2f}s, RemainingTime: {remaining_time:.2f}s")
-
-    # Force l'affichage immédiat du texte (sinon Python peut attendre avant d'afficher).
-    sys.stdout.flush()  
-
 # --------------------------------------------------------------------
-# Fonction à compléter : brute force TSP
-# --------------------------------------------------------------------
-
-def calculate_distance(route, distances):
-    # route: 0 -> perm -> 0
-    length = 0
-    prev = 0
-    for node in route:
-        length += distances[prev][node]
-        prev = node
-    length += distances[prev][0]  # return to Alger
-    return length
-
-def brute_force_tsp(distances, cities):
-    """
-    distances : matrice NxN des distances entre les villes
-    Retour attendu : (best_route, best_length)
-
-    Les étudiants doivent :
-    1. Fixer le point de départ (index 0 = Alger)
-    2. Générer toutes les permutations des autres villes (1..n-1)
-    3. Calculer la distance de chaque route
-    4. Trouver la route minimale
-    """
-    n = len(cities)
-    best_length = math.inf
-    best_route = None
-    for perm in itertools.permutations(range(1, n)):
-        current_route = [0] + list(perm)
-        length =calculate_distance(perm, distances)
-        if length < best_length:
-            best_length = length
-            best_route = current_route
-
-  
-   
-
-    return best_route, best_length         # retourner la meilleure solution trouvée
-
-# --------------------------------------------------------------------
-# Fonction à compléter : Plus Proche Voisin (Nearest Neighbor) TSP
-# --------------------------------------------------------------------
-def nearest_neighbor_tsp(distances, cities):
-    """
-    Écrire une fonction qui implémente l’approche du plus proche voisin pour générer une solution approximative au TSP.
-    Cette fonction doit :
-
-        - Prendre une ville de départ (indice) en paramètre.
-        - Construire un circuit en choisissant à chaque étape la ville non visitée la plus proche.
-        - Retourner le parcours complet et sa distance totale.
-    """
-    return best_route, best_length         
-
-# --------------------------------------------------------------------
-# Liste des 10 villes (leurs indices correspondent aux lignes/colonnes)
+# DONNÉES DU PROBLÈME (10 villes du TP)
 # --------------------------------------------------------------------
 cities1 = [
-    "Alger","Batna","Oran","Sétif","Constantine",
-    "Tlemcen","Ouargla","Annaba","Béchar","Tizi-Ouzou"
+    "Alger", "Batna", "Oran", "Sétif", "Constantine",
+    "Tlemcen", "Ouargla", "Annaba", "Béchar", "Tizi-Ouzou"
 ]
 
-
-# --------------------------------------------------------------------
 # Matrice des distances entre les villes (symétrique)
-# --------------------------------------------------------------------
 D = [
     [0,   430, 415, 260, 320, 520, 770, 600, 970, 110],   # Alger
     [430,   0, 798, 100, 120, 620, 420, 300, 950, 350],   # Batna
@@ -208,17 +129,125 @@ D = [
     [110, 350, 380, 250, 340, 540, 640, 360,1160,   0]    # Tizi-Ouzou
 ]
 
+# --------------------------------------------------------------------
+# FONCTION UTILITAIRE : affichage de progression (optionnel)
+# --------------------------------------------------------------------
+def display_percentage(i, n, start_time):
+    elapsed_percentage = (i + 1) * 100 / n
+    remaining_percentage = 100 - elapsed_percentage
+    elapsed_time = time.time() - start_time
+    if elapsed_percentage > 0:
+        remaining_time = remaining_percentage * elapsed_time / elapsed_percentage
+    else:
+        remaining_time = 0
+    sys.stdout.write(f"\rProgress: {elapsed_percentage:.2f}%, "
+                     f"Elapsed Time: {elapsed_time:.2f}s, "
+                     f"Remaining Time: {remaining_time:.2f}s")
+    sys.stdout.flush()
 
 # --------------------------------------------------------------------
-# Appel de la fonction brute force
+# 1. BRUTE FORCE TSP
 # --------------------------------------------------------------------
-best_route, best_length = brute_force_tsp(D, cities1)
+def calculate_distance(route, distances):
+    length = 0
+    prev = route[0]
+    for node in route[1:]:
+        length += distances[prev][node]
+        prev = node
+    # Retour au point de départ
+    length += distances[prev][route[0]]
+    return length
 
+def brute_force_tsp(distances, city_names):
+    n = len(city_names)
+    best_length = math.inf
+    best_route = None
+    total_permutations = math.factorial(n - 1)
+    start_time = time.time()
+    count = 0
+
+    # Générer toutes les permutations des autres villes (indices 1 à n-1)
+    for perm in itertools.permutations(range(1, n)):
+        # Route complète : départ à Alger (0) + permutation + retour à Alger
+        current_route = [0] + list(perm) + [0]
+        length = calculate_distance(current_route, distances)
+        if length < best_length:
+            best_length = length
+            best_route = current_route
+        count += 1
+        # Affichage de progression
+        if count % 1000 == 0:
+            display_percentage(count, total_permutations, start_time)
+
+    end_time = time.time()
+    print(f"\nTotal permutations examined: {total_permutations}")
+    print(f"Execution time: {end_time - start_time:.4f} seconds")
+    return best_route, best_length
 
 # --------------------------------------------------------------------
-# Affichage du résultat
+# 2. PLUS PROCHE VOISIN (Nearest Neighbor)
 # --------------------------------------------------------------------
-print("Best route :", best_route)      # les étudiants peuvent améliorer cet affichage
-print("Best route length:", best_length)
+def nearest_neighbor_tsp(distances, city_names, start_index=0):
+    n = len(city_names)
+    visited = [False] * n
+    route = []
+    total_distance = 0
 
+    current = start_index
+    visited[current] = True
+    route.append(current)
 
+    # Boucle while : on continue tant qu'il reste des villes à visiter
+    while len(route) < n:
+        min_dist = math.inf
+        next_city = -1
+        # Boucle for : recherche du plus proche voisin non visité
+        for i in range(n):
+            if not visited[i] and distances[current][i] < min_dist:
+                min_dist = distances[current][i]
+                next_city = i
+        total_distance += min_dist
+        current = next_city
+        visited[current] = True
+        route.append(current)
+
+    # Retour à la ville de départ
+    total_distance += distances[current][start_index]
+    route.append(start_index)
+
+    return route, total_distance
+
+# --------------------------------------------------------------------
+# AFFICHAGE DES RÉSULTATS
+# --------------------------------------------------------------------
+def print_route(route, city_names):
+    return " -> ".join([city_names[i] for i in route])
+
+# --------------------------------------------------------------------
+# EXÉCUTION PRINCIPALE
+# --------------------------------------------------------------------
+if __name__ == "__main__":
+
+    # 1. BRUTE FORCE
+    print("\n--- BRUTE FORCE TSP ---")
+    start_bf = time.time()
+    best_route, best_length = brute_force_tsp(D, cities1)
+    end_bf = time.time()
+    print(f"Optimal route: {print_route(best_route, cities1)}")
+    print(f"Total distance: {best_length} km")
+    print(f"Brute force execution time: {end_bf - start_bf:.4f} seconds")
+
+    # 2. PLUS PROCHE VOISIN
+    print("\n--- NEAREST NEIGHBOR TSP ---")
+    start_nn = time.time()
+    nn_route, nn_length = nearest_neighbor_tsp(D, cities1, 0)
+    end_nn = time.time()
+    print(f"NN route: {print_route(nn_route, cities1)}")
+    print(f"NN total distance: {nn_length} km")
+    print(f"Nearest Neighbor execution time: {end_nn - start_nn:.6f} seconds")
+
+    # 3. COMPARAISON
+    print("\n--- COMPARISON ---")
+    print(f"Brute Force distance: {best_length} km")
+    print(f"Nearest Neighbor distance: {nn_length} km")
+    print(f"Difference: {nn_length - best_length} km")

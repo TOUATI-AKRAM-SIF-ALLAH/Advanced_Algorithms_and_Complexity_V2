@@ -82,7 +82,16 @@ def nombre_occurrences(values_list):
 # Objectif : réduire la complexité de O(n²) → O(n)
 #############################################################################################################################
 
-# def nombre_occurrences_ameliore(values_list):
+def nombre_occurrences_ameliore(values_list):
+    occurrences = {}  # dictionnaire pour stocker les fréquences
+
+    for value in values_list:   # O(n)
+        if value in occurrences:
+            occurrences[value] += 1
+        else:
+            occurrences[value] = 1
+
+    return occurrences
 
 
 #############################################################################################################################
@@ -94,7 +103,40 @@ def nombre_occurrences(values_list):
 # - intègre un chronomètre
 #############################################################################################################################
 
-# def selection_sort():
+def selection_sort(values_list):
+    n = len(values_list)
+    iterations = 0
+
+    # Chronomètre
+    start_time = time.time()
+
+    # Copie pour éviter de modifier la liste d'origine
+    tab = values_list.copy()
+
+    # Tri par sélection
+    for i in range(n - 1):
+        iterations += 1
+        min_index = i
+        
+        for j in range(i + 1, n):
+            iterations += 1
+            if tab[j] < tab[min_index]:
+                min_index = j
+        
+        # Échange
+        tab[i], tab[min_index] = tab[min_index], tab[i]
+
+    # Fin du chrono
+    end_time = time.time()
+
+    # Affichage des informations
+    print("\n--- Selection Sort ---")
+    print(f" Temps d'exécution : {end_time - start_time:.5f} secondes")
+    print(f" Nombre total d’itérations : {iterations}")
+    print(" Complexité : O(n²)")
+
+    return tab
+
 
 
 #############################################################################################################################
@@ -106,7 +148,64 @@ def nombre_occurrences(values_list):
 # - intègre un chronomètre
 #############################################################################################################################
 
-# def merge_sort():
+import time
+
+merge_iterations = 0  # variable globale pour compter les itérations
+
+def merge_sort(values_list):
+    global merge_iterations
+    merge_iterations = 0
+    start_time = time.time()
+
+    # --- Nouvelle version de merge() (celle que tu as envoyée) ---
+    def merge(left, right):
+        global merge_iterations
+        result = []
+        i = 0
+        j = 0
+
+        # Comparaison élément par élément
+        while i < len(left) and j < len(right):
+            merge_iterations += 1
+            if left[i] < right[j]:
+                result.append(left[i])
+                i += 1
+            else:
+                result.append(right[j])
+                j += 1
+
+        # Ajouter les éléments restants du left
+        while i < len(left):
+            result.append(left[i])
+            i += 1
+
+        # Ajouter les éléments restants du right
+        while j < len(right):
+            result.append(right[j])
+            j += 1
+
+        return result
+
+    # --- Fonction récursive ---
+    def merge_sort_rec(lst):
+        if len(lst) <= 1:
+            return lst
+        mid = len(lst) // 2
+        left = merge_sort_rec(lst[:mid])
+        right = merge_sort_rec(lst[mid:])
+        return merge(left, right)
+
+    # Tri final
+    sorted_tab = merge_sort_rec(values_list)
+
+    end_time = time.time()
+    print("\n--- Merge Sort ---")
+    print(f" Temps d'exécution : {end_time - start_time:.5f} secondes")
+    print(f" Nombre total d’itérations : {merge_iterations}")
+    print(" Complexité : O(n log n)")
+
+    return sorted_tab
+
 
 
 #############################################################################################################################
@@ -115,7 +214,23 @@ def nombre_occurrences(values_list):
 # un fichier nommé valeurs_aleatoires_tries.txt
 #############################################################################################################################
 
-# def write_to_file():
+def write_to_file():
+    # Utilise la variable globale contenant les valeurs lues
+    global valeurs_aleatoires_list
+
+    # Tri de la liste
+    sorted_values = merge_sort(valeurs_aleatoires_list)
+
+    # Nom du fichier de sortie
+    output_file = "valeurs_aleatoires_tries.txt"
+
+    # Écriture des valeurs triées ligne par ligne
+    with open(output_file, "w") as file:
+        for value in sorted_values:
+            file.write(str(value) + "\n")
+
+    print(f"\n📁 Fichier '{output_file}' créé avec succès !")
+
 
 
 #############################################################################################################################
@@ -127,25 +242,28 @@ valeurs_aleatoires_list = read_file('valeurs_aleatoires.txt')
 list_length = len(valeurs_aleatoires_list)
 n = len(valeurs_aleatoires_list) # n est utilisé dans nombre_occurrences
 
-print('Valeurs lues :', valeurs_aleatoires_list[:10], '...')
+print('\nValeurs lues :', valeurs_aleatoires_list[:10], '...')
 print('Longueur de la liste (n) :', n)
 
 # 2. & 3. Comptage des occurrences (O(n²))
-occurrences_on2 = nombre_occurrences(valeurs_aleatoires_list)
+# occurrences_on2 = nombre_occurrences(valeurs_aleatoires_list)
 # print("Occurrences (O(n²)) :", occurrences_on2)
 
 # 4. Comptage des occurrences amélioré (O(n))
-# occurrences_on = nombre_occurrences_ameliore(valeurs_aleatoires_list)
-# print("Occurrences (O(n)) :", occurrences_on)
+occurrences_on = nombre_occurrences_ameliore(valeurs_aleatoires_list[:10])
+print("\nOccurrences (O(n)) :", occurrences_on)
 
 # 5. Tri par sélection (Selection Sort)
-# sorted_selection = selection_sort()
+sorted_selection = selection_sort(valeurs_aleatoires_list[:10])
+print(sorted_selection)
 
 # 6. Tri par fusion (Merge Sort)
-# sorted_merge = merge_sort()
+sorted_merge = merge_sort(valeurs_aleatoires_list[:10])
+print(sorted_merge)
 
 # 7. Sauvegarde du tableau trié
-# write_to_file()
+write_to_file()
+
 
 
 
